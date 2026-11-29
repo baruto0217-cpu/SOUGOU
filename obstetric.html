@@ -57,6 +57,26 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;b
 .si-box{padding:14px 18px;border-radius:var(--radius-lg);display:flex;justify-content:space-between;align-items:center;background:var(--bg2);transition:background .4s;}
 .si-box.danger{background:#fef2f2;}
 .si-num{font-size:38px;font-weight:700;font-family:var(--mono);}
+/* 陣痛タイマー */
+.lab-btn{width:100%;padding:18px;border:none;border-radius:var(--radius-lg);font-size:20px;font-weight:700;color:#fff;cursor:pointer;font-family:var(--font);}
+.lab-btn.go{background:#2563eb;}
+.lab-btn.stop{background:#dc2626;}
+.lab-run{text-align:center;font-family:var(--mono);font-size:40px;font-weight:700;margin:6px 0 2px;}
+.lab-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;}
+.lab-stat{background:var(--bg2);border-radius:var(--radius-md);padding:8px 10px;}
+.lab-stat b{display:block;font-family:var(--mono);font-size:20px;color:var(--text);}
+.lab-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+.lab-chip{padding:7px 11px;border-radius:20px;border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);}
+.lab-chip.on{background:#1e293b;color:#fff;border-color:#1e293b;}
+.lab-alert{padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.6;margin:8px 0;}
+.lab-alert.red{background:#fef2f2;border:1.5px solid #f87171;color:#7f1d1d;}
+.lab-alert.amber{background:#fffbeb;border:0.5px solid #fcd34d;color:#92400e;}
+.lab-alert b{display:block;font-size:13px;}
+.lab-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;}
+.lab-table th{font-size:9px;color:var(--text2);text-align:left;padding:4px 6px;border-bottom:0.5px solid var(--border);font-family:var(--mono);}
+.lab-table td{padding:6px;border-bottom:0.5px solid var(--border);color:var(--text);}
+.lab-small{white-space:nowrap;flex-shrink:0;padding:6px 10px;font-size:11px;border-radius:8px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text2);cursor:pointer;font-family:var(--font);}
+.lab-memo{width:100%;padding:8px 10px;border:0.5px solid var(--border);border-radius:var(--radius-md);background:var(--bg2);color:var(--text);font-size:13px;font-family:var(--font);}
 /* Symptom buttons */
 .sym-group{display:flex;flex-direction:column;gap:7px;}
 .sym-group-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.16em;display:flex;align-items:center;gap:5px;font-family:var(--mono);}
@@ -429,6 +449,8 @@ function renderAssessment(){
   h+='<div style="display:flex;align-items:center;gap:10px;"><span class="label" style="width:12px;">D</span><input id="rangeD" type="range" min="0" max="6" value="'+state.days+'" oninput="state.days=parseInt(this.value);updateWeeksDisplay();" onchange="render();" style="flex:1;"/></div>';
   h+='</div>';
 
+  h+=laborCard();
+
   h+='<div class="card">';
   h+='<div class="label" style="margin-bottom:12px;">Vital Signs</div>';
   h+='<div class="grid2" style="margin-bottom:8px;">';
@@ -600,12 +622,123 @@ function renderReference(){
   '</div>'+glContent;
 }
 
+/* ── 陣痛タイマー ──
+   張り始め／おさまったの時刻から、間隔（前回の張り始めから今回の張り始め）と持続を出す。
+   この端末にだけ保存（時刻と所見のみ）。「新しい傷病者」で消す。 */
+var LAB_KEY='obs_labor_v1';
+var LAB_EVENTS=[['rupture','破水'],['bleeding','性器出血'],['bear','いきみ感'],['crown','排臨・発露'],['fm','胎動の減少']];
+var lab=(function(){try{var x=JSON.parse(localStorage.getItem(LAB_KEY));if(x&&x.c)return x;}catch(e){}return {c:[],ev:[],run:null};})();
+var labTimer=null;
+function labSave(){try{localStorage.setItem(LAB_KEY,JSON.stringify(lab));}catch(e){}}
+function labClock(ts){var d=new Date(ts);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);}
+function labMS(sec){if(sec==null||isNaN(sec))return '--';sec=Math.round(sec);return Math.floor(sec/60)+'分'+('0'+sec%60).slice(-2)+'秒';}
+function labEsc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function labRows(){
+  return lab.c.map(function(x,i){
+    var prev=lab.c[i-1];
+    return {start:x.s,dur:x.e?(x.e-x.s)/1000:null,intv:prev?(x.s-prev.s)/1000:null,str:x.k||''};
+  });
+}
+function labStats(){
+  var r=labRows().filter(function(x){return x.dur!=null;});
+  var last3=r.slice(-3);
+  var iv=last3.filter(function(x){return x.intv!=null;});
+  var avg=function(a,k){return a.length?a.reduce(function(s,x){return s+x[k];},0)/a.length:null;};
+  var last=r[r.length-1]||null;
+  return {n:r.length,nIv:iv.length,lastIntv:last?last.intv:null,lastDur:last?last.dur:null,avgIntv:avg(iv,'intv'),avgDur:avg(last3,'dur'),
+    regular:iv.length>=2&&Math.max.apply(null,iv.map(function(x){return x.intv;}))-Math.min.apply(null,iv.map(function(x){return x.intv;}))<=120};
+}
+function labAlerts(st){
+  var a=[],has=function(t){return lab.ev.some(function(e){return e.t===t;});},w=state.weeks;
+  var near=[];if(has('bear'))near.push('いきみ感');if(has('crown'))near.push('排臨・発露');
+  var preterm=false;
+  if(near.length)a.push(['red','分娩が差し迫っています',near.join('・')+'があります。その場での分娩に備え（清潔なタオル・保温・新生児の準備）、産科医療機関へ連絡してください。']);
+  else if(w>=37&&st.nIv>=2&&st.avgIntv<=180&&st.avgDur!=null&&st.avgDur>=60)a.push(['red','分娩が近い可能性（目安）','記録した直近の張りの平均で、間隔が約3分以内・持続が約60秒以上です。分娩の準備と、産科医療機関への連絡を考えてください。']);
+  if(w>=22&&w<37&&st.regular&&st.avgIntv!=null&&st.avgIntv<=600){preterm=true;a.push(['red','早産の可能性がある張り（目安）','妊娠37週未満で、規則的な張りが続いています。左側臥位・安静とし、週数・母児の状態・搬送時間をふまえ、地域の決まりに沿って周産期の対応ができる医療機関へ連絡・搬送してください。']);}
+  if(w<37&&!preterm&&(st.n>0||has('bleeding')||has('rupture')))a.push(['amber','妊娠37週未満です','張り・腹痛・出血・破水があるときは、目安が出なくても産科医療機関へ連絡してください。']);
+  if(has('bleeding'))a.push(['amber','性器出血あり','出血量とショック指数（SI）を確認し、バイタル・意識を続けて見てください。持続する腹痛やショックの兆候があれば常位胎盤早期剝離も考え、速やかに産科へ連絡・搬送してください。']);
+  if(has('rupture'))a.push(['amber','破水あり','時刻・羊水の色（混濁・血性）を記録してください。臍帯が見えるときは臍帯脱出として地域の決まりに沿って対応し、速やかに搬送してください。']);
+  if(has('fm'))a.push(['amber','胎動の減少','胎児の状態が悪い可能性があります。産科医療機関へ伝えてください。']);
+  return a;
+}
+function laborCard(){
+  var st=labStats(),h='';
+  h+='<div class="card" id="labor-card">';
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div class="label">陣痛タイマー</div>';
+  h+='<button class="lab-small" onclick="labReset()">新しい傷病者（リセット）</button></div>';
+  if(lab.run){
+    h+='<div class="lab-run" id="lab-run">'+labMS((Date.now()-lab.run)/1000)+'</div><div style="text-align:center;font-size:11px;color:var(--text2);margin-bottom:8px;">張っています（'+labClock(lab.run)+'〜）</div>';
+    h+='<button class="lab-btn stop" onclick="labStop()">おさまった</button>';
+  }else{
+    h+='<button class="lab-btn go" onclick="labStart()">張り始め</button>';
+  }
+  h+='<div class="lab-stats">';
+  h+='<div class="lab-stat"><span class="label">前回からの間隔</span><b>'+labMS(st.lastIntv)+'</b></div>';
+  h+='<div class="lab-stat"><span class="label">持続（直近）</span><b>'+labMS(st.lastDur)+'</b></div>';
+  h+='<div class="lab-stat"><span class="label">平均間隔（直近3回）</span><b>'+labMS(st.avgIntv)+'</b></div>';
+  h+='<div class="lab-stat"><span class="label">平均持続（直近3回）</span><b>'+labMS(st.avgDur)+'</b></div>';
+  h+='</div>';
+  labAlerts(st).forEach(function(a){h+='<div class="lab-alert '+a[0]+'"><b>'+a[1]+'</b>'+a[2]+'</div>';});
+  var lastDone=lab.c.length&&lab.c[lab.c.length-1].e?lab.c[lab.c.length-1]:null;
+  h+='<div class="label" style="margin-top:12px;">直前の張りの強さ</div><div class="lab-chips">';
+  ['弱','中','強'].forEach(function(k){h+='<button class="lab-chip'+(lastDone&&lastDone.k===k?' on':'')+'" onclick="labStrength(\''+k+'\')"'+(lastDone?'':' disabled')+'>'+k+'</button>';});
+  h+='</div><div class="label" style="margin-top:6px;">所見（押した時刻で記録）</div><div class="lab-chips">';
+  LAB_EVENTS.forEach(function(e){h+='<button class="lab-chip" onclick="labEvent(\''+e[0]+'\')">'+e[1]+'</button>';});
+  h+='</div><div style="display:flex;gap:6px;"><input id="lab-memo" class="lab-memo" type="text" placeholder="ひと言メモ（記録すると時刻つきで残ります）"/><button class="lab-small" onclick="labMemo()">記録</button></div>';
+  // 履歴（新しい順）
+  var rows=labRows(),log=[];
+  rows.forEach(function(r){log.push({t:r.start,html:'<td>'+labClock(r.start)+'</td><td>陣痛</td><td>'+(r.dur==null?'張っています':Math.round(r.dur)+'秒')+'</td><td>'+(r.intv==null?'--':labMS(r.intv))+'</td><td>'+labEsc(r.str)+'</td>'});});
+  lab.ev.forEach(function(e){var name=e.t==='memo'?'メモ':(LAB_EVENTS.filter(function(x){return x[0]===e.t;})[0]||['',''])[1];
+    log.push({t:e.at,html:'<td>'+labClock(e.at)+'</td><td colspan="4">'+labEsc(name)+(e.x?'：'+labEsc(e.x):'')+'</td>'});});
+  log.sort(function(a,b){return b.t-a.t;});
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;"><div class="label">履歴（'+st.n+'回）</div>';
+  h+='<button class="lab-small" onclick="labUndo()"'+(log.length?'':' disabled')+'>最後の1件を消す</button></div>';
+  if(log.length){
+    h+='<table class="lab-table"><tr><th>時刻</th><th>内容</th><th>持続</th><th>間隔</th><th>強さ</th></tr>';
+    log.forEach(function(x){h+='<tr>'+x.html+'</tr>';});
+    h+='</table>';
+  }else h+='<div style="font-size:12px;color:var(--text3);padding:8px 0;">まだ記録はありません</div>';
+  h+='<div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.6;">間隔＝前の張り始めから今回の張り始めまで。目安の表示は判断の補助です。目安が出なくても分娩が早く進むことがあります（特に経産婦）。いきみ感・児頭の見え方・出血・破水も確かめ、早めに産科へ連絡してください。記録はこの端末にだけ残ります。</div>';
+  h+='</div>';
+  return h;
+}
+function labRefresh(){
+  var el=document.getElementById('labor-card');if(!el)return;
+  var memo=document.getElementById('lab-memo'),mv=memo?memo.value:'';
+  el.outerHTML=laborCard();
+  var m2=document.getElementById('lab-memo');if(m2)m2.value=mv;
+  labTick();
+}
+function labTick(){
+  clearInterval(labTimer);
+  if(!lab.run)return;
+  labTimer=setInterval(function(){var r=document.getElementById('lab-run');if(!r){clearInterval(labTimer);return;}r.textContent=labMS((Date.now()-lab.run)/1000);},500);
+}
+function labStart(){lab.run=Date.now();lab.c.push({s:lab.run,e:null,k:''});labSave();labRefresh();}
+function labStop(){var x=lab.c[lab.c.length-1];if(x&&!x.e)x.e=Date.now();lab.run=null;labSave();labRefresh();}
+function labStrength(k){var x=lab.c[lab.c.length-1];if(!x||!x.e)return;x.k=x.k===k?'':k;labSave();labRefresh();}
+function labEvent(t){lab.ev.push({t:t,at:Date.now()});labSave();labRefresh();}
+function labMemo(){var m=document.getElementById('lab-memo');if(!m||!m.value.trim())return;lab.ev.push({t:'memo',at:Date.now(),x:m.value.trim().slice(0,200)});m.value='';labSave();labRefresh();}
+function labUndo(){
+  var lc=lab.c[lab.c.length-1],le=lab.ev[lab.ev.length-1];
+  var tc=lc?(lc.e||lc.s):-1,te=le?le.at:-1;
+  if(tc<0&&te<0)return;
+  if(tc>=te){if(lc.e&&lab.run==null){lc.e=null;lab.run=lc.s;}else{lab.c.pop();lab.run=null;}}
+  else lab.ev.pop();
+  labSave();labRefresh();
+}
+function labReset(){
+  if(!confirm('陣痛タイマーの記録をすべて消して、新しい傷病者として始めますか？'))return;
+  lab={c:[],ev:[],run:null};labSave();labRefresh();
+}
+
 function render(){
   var logic=getLogic();
   var main=document.getElementById('main-content');
   if(state.tab==='assessment')main.innerHTML=renderAssessment();
   else if(state.tab==='reasoning')main.innerHTML=renderReasoning();
   else main.innerHTML=renderReference();
+  labTick();
   var pos=logic.pos;
   var footer=document.getElementById('footer');
   document.getElementById('footer-pos').textContent=pos.label;
