@@ -688,7 +688,17 @@ function renderReference(){
    痛み始め／おさまったの時刻から、間隔（前回の痛み始めから今回の痛み始め）と持続を出す。
    この端末にだけ保存（時刻と所見のみ）。「新しい傷病者」で消す。 */
 var LAB_KEY='obs_labor_v1';
-var LAB_EVENTS=[['rupture','破水'],['bleeding','性器出血'],['bear','いきみ感'],['crown','排臨・発露'],['fm','胎動の減少']];
+var LAB_EVENTS=[['rupture','破水'],['bleeding','性器出血'],['bear','いきみ感'],['hairin','排臨'],['hatsuro','発露'],['fm','胎動の減少']];
+var LAB_OLD=[['crown','排臨・発露']]; // v44までの記録。ボタンはないが、履歴の名前と警告に使う
+// 切迫した順。発露・排臨・いきみ感のうち、いちばん切迫した1つだけを出す（ほかの危険の警告は別に出る）
+var LAB_PREP='急な分娩に備えてください（清潔なタオル・保温・新生児の準備）。搬送するか、現場または車内で分娩とするかは、医師の助言と地域の決まりに沿って判断してください。';
+var LAB_NEAR=[
+  ['hatsuro','出生が迫っています（発露）','直ちに産科医療機関へ連絡して医師の助言を受け、すぐに分娩の準備をしてください（清潔なタオル・保温・新生児の準備）。現場または車内での分娩は、地域の決まりに沿って判断してください。'],
+  ['hairin','分娩が差し迫っています（排臨）','直ちに産科医療機関へ連絡し、'+LAB_PREP+'陣痛がなくなっても児頭が引っ込まなくなったら、「発露」を押してください。'],
+  ['bear','分娩が差し迫っている可能性があります（いきみ感）','直ちに産科医療機関へ連絡し、'+LAB_PREP+'児頭が見えていないか確かめ、見えるときは「排臨」か「発露」を押してください。']
+];
+// 以前の「排臨・発露」。排臨か発露を選び直すまで出す（いきみ感の警告は隠さない）
+var LAB_NEAR_OLD=['crown','以前の記録に「排臨・発露」があります','どちらかを分けていない以前の記録です。今の児頭の見え方をすぐに確かめ、「排臨」か「発露」を押してください。押す前でも、どちらか分からないときでも、直ちに産科医療機関へ連絡し、'+LAB_PREP];
 var lab=(function(){try{var x=JSON.parse(localStorage.getItem(LAB_KEY));if(x&&x.c)return x;}catch(e){}return {c:[],ev:[],run:null};})();
 var labTimer=null,labAll=false,labDraft='';
 function labSave(){try{localStorage.setItem(LAB_KEY,JSON.stringify(lab));}catch(e){}}
@@ -712,10 +722,12 @@ function labStats(){
 }
 function labAlerts(st){
   var a=[],has=function(t){return lab.ev.some(function(e){return e.t===t;});},w=state.weeks;
-  var near=[];if(has('bear'))near.push('いきみ感');if(has('crown'))near.push('排臨・発露');
+  var near=LAB_NEAR.filter(function(x){return has(x[0]);})[0];
   var preterm=false;
-  if(near.length)a.push(['red','分娩が差し迫っています',near.join('・')+'があります。その場での分娩に備え（清潔なタオル・保温・新生児の準備）、産科医療機関へ連絡してください。']);
-  else if(w>=37&&st.nIv>=2&&st.avgIntv<=180&&st.avgDur!=null&&st.avgDur>=60)a.push(['red','分娩が近い可能性（目安）','記録した直近の痛み・張りの平均で、間隔が約3分以内・持続が約60秒以上です。分娩の準備をし、速やかに産科医療機関へ連絡してください。']);
+  var old=has('crown')&&!has('hairin')&&!has('hatsuro');
+  if(old)a.push(['red',LAB_NEAR_OLD[1],LAB_NEAR_OLD[2]]);
+  if(near)a.push(['red',near[1],near[2]]);
+  if(!near&&!old&&w>=37&&st.nIv>=2&&st.avgIntv<=180&&st.avgDur!=null&&st.avgDur>=60)a.push(['red','分娩が近い可能性（目安）','記録した直近の痛み・張りの平均で、間隔が約3分以内・持続が約60秒以上です。分娩の準備をし、速やかに産科医療機関へ連絡してください。']);
   if(w>=22&&w<37&&st.regular&&st.avgIntv!=null&&st.avgIntv<=600){preterm=true;a.push(['red','早産の可能性がある痛み・張り（目安）','妊娠37週未満で、規則的な痛みや張りが続いています。左側臥位・安静とし、週数・母児の状態・搬送時間をふまえ、地域の決まりに沿って周産期の対応ができる医療機関へ連絡・搬送してください。']);}
   if(w<37&&!preterm&&(st.n>0||has('bleeding')||has('rupture')))a.push(['amber','妊娠37週未満です','痛み・張り・出血・破水があるときは、目安が出なくても産科医療機関へ連絡してください。']);
   if(has('bleeding'))a.push(['amber','性器出血あり','出血量とショック指数を確認し、バイタル・意識を続けて見てください。持続する腹痛やショックの兆候があれば常位胎盤早期剝離も考え、速やかに産科へ連絡・搬送してください。']);
@@ -747,11 +759,11 @@ function laborCard(){
   ['なし','弱','中','強'].forEach(function(k){h+='<button class="lab-chip'+(lastDone&&lastDone.k===k?' on':'')+'" onclick="labStrength(\''+k+'\')"'+(lastDone?'':' disabled')+'>'+k+'</button>';});
   h+='</div><div class="label" style="margin-top:6px;">所見（押した時刻で記録）</div><div class="lab-chips">';
   LAB_EVENTS.forEach(function(e){h+='<button class="lab-chip" onclick="labEvent(\''+e[0]+'\')">'+e[1]+'</button>';});
-  h+='</div><div style="display:flex;gap:6px;"><input id="lab-memo" class="lab-memo" type="text" aria-label="ひと言メモ" placeholder="ひと言メモ" value="'+labEsc(labDraft)+'" oninput="labDraft=this.value"/><button class="lab-small" onclick="labMemo()">記録</button></div>';
+  h+='</div><div class="hint" style="margin-bottom:8px;"><b>排臨</b>＝陣痛のときだけ児頭が見え、陣痛がなくなると見えなくなる<br><b>発露</b>＝陣痛がなくなっても児頭が引っ込まない<br><b style="color:var(--danger);">頭以外（お尻・手足・臍帯など）が見えるとき、頭かどうか分からないときは、産科の緊急事態です。直ちに産科医療機関へ連絡し、地域の決まりに沿って対応してください。</b></div><div style="display:flex;gap:6px;"><input id="lab-memo" class="lab-memo" type="text" aria-label="ひと言メモ" placeholder="ひと言メモ" value="'+labEsc(labDraft)+'" oninput="labDraft=this.value"/><button class="lab-small" onclick="labMemo()">記録</button></div>';
   // 履歴（新しい順）
   var rows=labRows(),log=[];
   rows.forEach(function(r){log.push({t:r.start,html:'<td>'+labClock(r.start)+'</td><td>陣痛</td><td>'+(r.dur==null?'痛みがあります':Math.round(r.dur)+'秒')+'</td><td>'+(r.intv==null?'--':labMS(r.intv))+'</td><td>'+labEsc(r.str)+'</td>'});});
-  lab.ev.forEach(function(e){var name=e.t==='memo'?'メモ':(LAB_EVENTS.filter(function(x){return x[0]===e.t;})[0]||['',''])[1];
+  lab.ev.forEach(function(e){var name=e.t==='memo'?'メモ':(LAB_EVENTS.concat(LAB_OLD).filter(function(x){return x[0]===e.t;})[0]||['',''])[1];
     log.push({t:e.at,html:'<td>'+labClock(e.at)+'</td><td colspan="4">'+labEsc(name)+(e.x?'：'+labEsc(e.x):'')+'</td>'});});
   log.sort(function(a,b){return b.t-a.t;});
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;"><div class="label">履歴（陣痛'+st.n+'回）</div>';
@@ -762,7 +774,7 @@ function laborCard(){
     h+='</table>';
     if(log.length>3)h+='<button class="lab-small" style="width:100%;margin-top:8px;" onclick="labAll=!labAll;labRefresh();">'+(labAll?'新しい3件だけにする':'すべて見る（'+log.length+'件）')+'</button>';
   }else h+='<div style="font-size:15px;color:var(--text3);padding:8px 0;">まだ記録はありません</div>';
-  h+='<div style="font-size:13px;color:var(--text3);margin-top:8px;line-height:1.6;">間隔＝前の痛み始めから今回の痛み始めまで。平均は直近3回。目安の表示は判断の補助です。目安が出なくても分娩が早く進むことがあります（特に経産婦）。<b>目安が出るのを待たず</b>、症状（出血・破水など）・分娩歴・搬送時間をふまえて、早めに産科医療機関へ連絡してください。<b>いきみ感があるとき、児頭が見えるときは、分娩が差し迫っている可能性があります。その場での分娩に備え、直ちに連絡し、地域の決まりに沿って対応してください。</b>記録はこの端末にだけ残ります。</div>';
+  h+='<div style="font-size:13px;color:var(--text3);margin-top:8px;line-height:1.6;">間隔＝前の痛み始めから今回の痛み始めまで。平均は直近3回。目安の表示は判断の補助です。目安が出なくても分娩が早く進むことがあります（特に経産婦）。<b>目安が出るのを待たず</b>、症状（出血・破水など）・分娩歴・搬送時間をふまえて、早めに産科医療機関へ連絡してください。<b>いきみ感・排臨・発露があるときは、直ちに連絡し、急な分娩に備えてください。発露は、出生が迫っている所見です。搬送するか、現場または車内で分娩とするかは、医師の助言と地域の決まりに沿って判断してください。</b>記録はこの端末にだけ残ります。</div>';
   h+='</div>';
   return h;
 }
