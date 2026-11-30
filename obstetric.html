@@ -715,7 +715,7 @@ function labAlerts(st){
   var near=[];if(has('bear'))near.push('いきみ感');if(has('crown'))near.push('排臨・発露');
   var preterm=false;
   if(near.length)a.push(['red','分娩が差し迫っています',near.join('・')+'があります。その場での分娩に備え（清潔なタオル・保温・新生児の準備）、産科医療機関へ連絡してください。']);
-  else if(w>=37&&st.nIv>=2&&st.avgIntv<=180&&st.avgDur!=null&&st.avgDur>=60)a.push(['red','分娩が近い可能性（目安）','記録した直近の痛みの平均で、間隔が約3分以内・持続が約60秒以上です。分娩の準備と、産科医療機関への連絡を考えてください。']);
+  else if(w>=37&&st.nIv>=2&&st.avgIntv<=180&&st.avgDur!=null&&st.avgDur>=60)a.push(['red','分娩が近い可能性（目安）','記録した直近の痛み・張りの平均で、間隔が約3分以内・持続が約60秒以上です。分娩の準備をし、速やかに産科医療機関へ連絡してください。']);
   if(w>=22&&w<37&&st.regular&&st.avgIntv!=null&&st.avgIntv<=600){preterm=true;a.push(['red','早産の可能性がある痛み・張り（目安）','妊娠37週未満で、規則的な痛みや張りが続いています。左側臥位・安静とし、週数・母児の状態・搬送時間をふまえ、地域の決まりに沿って周産期の対応ができる医療機関へ連絡・搬送してください。']);}
   if(w<37&&!preterm&&(st.n>0||has('bleeding')||has('rupture')))a.push(['amber','妊娠37週未満です','痛み・張り・出血・破水があるときは、目安が出なくても産科医療機関へ連絡してください。']);
   if(has('bleeding'))a.push(['amber','性器出血あり','出血量とショック指数を確認し、バイタル・意識を続けて見てください。持続する腹痛やショックの兆候があれば常位胎盤早期剝離も考え、速やかに産科へ連絡・搬送してください。']);
@@ -744,7 +744,7 @@ function laborCard(){
   labAlerts(st).forEach(function(a){h+='<div class="lab-alert '+a[0]+'"><b>'+a[1]+'</b>'+a[2]+'</div>';});
   var lastDone=lab.c.length&&lab.c[lab.c.length-1].e?lab.c[lab.c.length-1]:null;
   h+='<div class="label" style="margin-top:12px;">直前の痛みの強さ</div><div class="lab-chips">';
-  ['弱','中','強'].forEach(function(k){h+='<button class="lab-chip'+(lastDone&&lastDone.k===k?' on':'')+'" onclick="labStrength(\''+k+'\')"'+(lastDone?'':' disabled')+'>'+k+'</button>';});
+  ['なし','弱','中','強'].forEach(function(k){h+='<button class="lab-chip'+(lastDone&&lastDone.k===k?' on':'')+'" onclick="labStrength(\''+k+'\')"'+(lastDone?'':' disabled')+'>'+k+'</button>';});
   h+='</div><div class="label" style="margin-top:6px;">所見（押した時刻で記録）</div><div class="lab-chips">';
   LAB_EVENTS.forEach(function(e){h+='<button class="lab-chip" onclick="labEvent(\''+e[0]+'\')">'+e[1]+'</button>';});
   h+='</div><div style="display:flex;gap:6px;"><input id="lab-memo" class="lab-memo" type="text" aria-label="ひと言メモ" placeholder="ひと言メモ" value="'+labEsc(labDraft)+'" oninput="labDraft=this.value"/><button class="lab-small" onclick="labMemo()">記録</button></div>';
@@ -762,7 +762,7 @@ function laborCard(){
     h+='</table>';
     if(log.length>3)h+='<button class="lab-small" style="width:100%;margin-top:8px;" onclick="labAll=!labAll;labRefresh();">'+(labAll?'新しい3件だけにする':'すべて見る（'+log.length+'件）')+'</button>';
   }else h+='<div style="font-size:15px;color:var(--text3);padding:8px 0;">まだ記録はありません</div>';
-  h+='<div style="font-size:13px;color:var(--text3);margin-top:8px;line-height:1.6;">間隔＝前の痛み始めから今回の痛み始めまで。平均は直近3回。目安の表示は判断の補助です。目安が出なくても分娩が早く進むことがあります（特に経産婦）。いきみ感・児頭の見え方・出血・破水も確かめ、早めに産科へ連絡してください。記録はこの端末にだけ残ります。</div>';
+  h+='<div style="font-size:13px;color:var(--text3);margin-top:8px;line-height:1.6;">間隔＝前の痛み始めから今回の痛み始めまで。平均は直近3回。目安の表示は判断の補助です。目安が出なくても分娩が早く進むことがあります（特に経産婦）。<b>目安が出るのを待たず</b>、症状（出血・破水など）・分娩歴・搬送時間をふまえて、早めに産科医療機関へ連絡してください。<b>いきみ感があるとき、児頭が見えるときは、分娩が差し迫っている可能性があります。その場での分娩に備え、直ちに連絡し、地域の決まりに沿って対応してください。</b>記録はこの端末にだけ残ります。</div>';
   h+='</div>';
   return h;
 }
