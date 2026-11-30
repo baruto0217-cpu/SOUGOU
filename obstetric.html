@@ -57,6 +57,8 @@ input[type=date],input[type=number]{
 }
 input[type=date]:focus,input[type=number]:focus{border-color:#dc2626;}
 input[type=number]{text-align:center;font-size:28px;padding:14px;font-family:var(--mono);}
+.date-btns{display:flex;gap:8px;}
+.date-ok{flex:1;min-width:0;min-height:48px;border:none;border-radius:12px;background:#1d4ed8;color:#fff;font-size:17px;font-weight:700;cursor:pointer;font-family:var(--font);touch-action:manipulation;}
 /* Range */
 input[type=range]{width:100%;height:6px;border-radius:3px;appearance:none;outline:none;border:none;background:var(--bg3);}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.2);}
@@ -261,8 +263,10 @@ function updateWeeksDisplay(){
   var periodText=w<22?'流産期':w<37?'早産期':'正期産';
   if(badgeEl){badgeEl.style.background=periodBg;badgeEl.style.color=periodColor;badgeEl.textContent=periodText;}
   if(labelEl)labelEl.textContent=w+'週'+d+'日';
-  // スライダー→LMP・EDC を逆算してフィールドに反映
+  // 週数を手で合わせたら、決定前の日付は取り消し、LMP・EDC を逆算して反映
+  dateDraft=null;dateSrc='weeks';
   calcDatesFromWeeks();
+  refreshDateBox();
   var lmpEl=document.getElementById('lmp-input');
   var edcEl=document.getElementById('edc-input');
   if(lmpEl)lmpEl.value=state.lmp;
@@ -379,31 +383,62 @@ function parseLocalDate(v){
   return new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10));
 }
 
-function updateFromLMP(v){
-  state.lmp=v;
-  if(v){
-    var today=new Date();today.setHours(0,0,0,0);
-    var lmp=parseLocalDate(v);
-    var diff=Math.round((today-lmp)/86400000);
-    if(diff>=0&&diff<=300){
-      state.weeks=Math.floor(diff/7);state.days=diff%7;
-      state.edc=formatDate(new Date(lmp.getFullYear(),lmp.getMonth(),lmp.getDate()+280));
-    }else{state.edc='';}
-  }else{state.edc='';}
+/* 日付は選んだだけでは計算しない。dateDraft（決定前の日付）に置き、「この日付で決定」で反映する。
+   選んでいる途中で画面を作り直すとカレンダーが閉じるので、ここでは表示だけを書き換える。 */
+var dateDraft=null; // {k:'lmp'または'edc', v:'YYYY-MM-DD'（空欄は''）}
+var dateSrc='';     // 今の週数の元：'lmp'・'edc'・'weeks'（手で合わせた）
+var DATE_NAME={lmp:'最終月経の開始日',edc:'出産予定日'};
+
+// 日付から計算する。0週0日〜42週6日に入らないときは null
+function calcFromDate(k,v){
+  var d=parseLocalDate(v);
+  var today=new Date();today.setHours(0,0,0,0);
+  var lmp=k==='lmp'?d:new Date(d.getFullYear(),d.getMonth(),d.getDate()-280);
+  var diff=Math.round((today-lmp)/86400000);
+  if(!(diff>=0&&diff<=300))return null;
+  return {weeks:Math.floor(diff/7),days:diff%7,
+    lmp:k==='lmp'?v:formatDate(lmp),
+    edc:k==='edc'?v:formatDate(new Date(d.getFullYear(),d.getMonth(),d.getDate()+280))};
+}
+function setDateDraft(k,v){
+  var other=k==='lmp'?'edc':'lmp',el=document.getElementById(other+'-input');
+  if(el&&el.value!==state[other])el.value=state[other];
+  dateDraft=(!v&&!state[k])?null:{k:k,v:v};
+  refreshDateBox();
+}
+function confirmDate(){
+  if(!dateDraft)return;
+  if(!dateDraft.v){state.lmp='';state.edc='';dateSrc='';}
+  else{
+    var r=calcFromDate(dateDraft.k,dateDraft.v);
+    if(!r){refreshDateBox();return;}
+    state.weeks=r.weeks;state.days=r.days;state.lmp=r.lmp;state.edc=r.edc;dateSrc=dateDraft.k;
+  }
+  dateDraft=null;
   render();
 }
-
-function updateFromEDC(v){
-  state.edc=v;
-  if(v){
-    var today=new Date();today.setHours(0,0,0,0);
-    var edc=parseLocalDate(v);
-    var lmpDate=new Date(edc.getFullYear(),edc.getMonth(),edc.getDate()-280);
-    state.lmp=formatDate(lmpDate);
-    var diff=Math.round((today-lmpDate)/86400000);
-    if(diff>=0&&diff<=300){state.weeks=Math.floor(diff/7);state.days=diff%7;}
-  }else{state.lmp='';}
-  render();
+function cancelDate(){dateDraft=null;render();}
+function refreshDateBox(){var el=document.getElementById('date-box');if(el)el.innerHTML=dateBox();}
+function dateBox(){
+  if(!dateDraft){
+    return dateSrc?'<div class="hint">'+(dateSrc==='weeks'?'週数を手で合わせています（日付は週数から計算）':DATE_NAME[dateSrc]+'から計算しています')+'</div>':'';
+  }
+  var now=state.weeks+'週'+state.days+'日',name=DATE_NAME[dateDraft.k],msg,btn='';
+  if(!dateDraft.v){
+    msg='<b>まだ反映されていません</b>決定すると、最終月経と出産予定日を両方消します。週数は'+now+'のままです。';
+    btn='日付を消す';
+  }else{
+    var r=calcFromDate(dateDraft.k,dateDraft.v);
+    if(r){
+      msg='<b>まだ反映されていません</b>今の週数は'+now+'のままです。決定すると、'+name+'から計算して'+r.weeks+'週'+r.days+'日になります。';
+      btn='この日付で決定';
+    }else{
+      msg='<b>日付を確かめてください</b>選んだ'+name+'では、0週0日〜42週6日に入りません。今の週数は'+now+'のままです。';
+    }
+  }
+  return '<div class="lab-alert amber" role="status">'+msg+'</div><div class="date-btns">'+
+    (btn?'<button class="date-ok" onclick="confirmDate()">'+btn+'</button>':'')+
+    '<button class="lab-small" onclick="cancelDate()">取り消す</button></div>';
 }
 
 function renderAssessment(){
@@ -462,9 +497,10 @@ function renderAssessment(){
   h+='<div id="period-badge-el" class="period-badge" style="background:'+periodBg+';color:'+periodColor+';">'+getPeriodLabel()+'</div>';
   h+='</div>';
   h+='<div class="grid2 dates" style="margin-bottom:14px;">';
-  h+='<div><div class="label" style="margin-bottom:4px;">最終月経の開始日</div><input id="lmp-input" type="date" value="'+state.lmp+'" onchange="updateFromLMP(this.value)"/></div>';
-  h+='<div><div class="label" style="margin-bottom:4px;">出産予定日</div><input id="edc-input" type="date" value="'+state.edc+'" onchange="updateFromEDC(this.value)"/></div>';
+  h+='<div><div class="label" style="margin-bottom:4px;">最終月経の開始日</div><input id="lmp-input" type="date" aria-label="最終月経の開始日" value="'+(dateDraft&&dateDraft.k==='lmp'?dateDraft.v:state.lmp)+'" onchange="setDateDraft(\'lmp\',this.value)"/></div>';
+  h+='<div><div class="label" style="margin-bottom:4px;">出産予定日</div><input id="edc-input" type="date" aria-label="出産予定日" value="'+(dateDraft&&dateDraft.k==='edc'?dateDraft.v:state.edc)+'" onchange="setDateDraft(\'edc\',this.value)"/></div>';
   h+='</div>';
+  h+='<div id="date-box" style="margin-bottom:14px;">'+dateBox()+'</div>';
   h+='<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="label">週数を手で合わせる</span><span id="weeks-label-el" class="label" style="color:var(--text);">'+state.weeks+'週'+state.days+'日</span></div>';
   [['W','weeks',42,'週'],['D','days',6,'日']].forEach(function(r){
     h+='<div class="step-row"><span class="label">'+r[3]+'</span>';
@@ -649,7 +685,7 @@ function renderReference(){
 }
 
 /* ── 陣痛タイマー ──
-   張り始め／おさまったの時刻から、間隔（前回の張り始めから今回の張り始め）と持続を出す。
+   痛み始め／おさまったの時刻から、間隔（前回の痛み始めから今回の痛み始め）と持続を出す。
    この端末にだけ保存（時刻と所見のみ）。「新しい傷病者」で消す。 */
 var LAB_KEY='obs_labor_v1';
 var LAB_EVENTS=[['rupture','破水'],['bleeding','性器出血'],['bear','いきみ感'],['crown','排臨・発露'],['fm','胎動の減少']];
@@ -679,9 +715,9 @@ function labAlerts(st){
   var near=[];if(has('bear'))near.push('いきみ感');if(has('crown'))near.push('排臨・発露');
   var preterm=false;
   if(near.length)a.push(['red','分娩が差し迫っています',near.join('・')+'があります。その場での分娩に備え（清潔なタオル・保温・新生児の準備）、産科医療機関へ連絡してください。']);
-  else if(w>=37&&st.nIv>=2&&st.avgIntv<=180&&st.avgDur!=null&&st.avgDur>=60)a.push(['red','分娩が近い可能性（目安）','記録した直近の張りの平均で、間隔が約3分以内・持続が約60秒以上です。分娩の準備と、産科医療機関への連絡を考えてください。']);
-  if(w>=22&&w<37&&st.regular&&st.avgIntv!=null&&st.avgIntv<=600){preterm=true;a.push(['red','早産の可能性がある張り（目安）','妊娠37週未満で、規則的な張りが続いています。左側臥位・安静とし、週数・母児の状態・搬送時間をふまえ、地域の決まりに沿って周産期の対応ができる医療機関へ連絡・搬送してください。']);}
-  if(w<37&&!preterm&&(st.n>0||has('bleeding')||has('rupture')))a.push(['amber','妊娠37週未満です','張り・腹痛・出血・破水があるときは、目安が出なくても産科医療機関へ連絡してください。']);
+  else if(w>=37&&st.nIv>=2&&st.avgIntv<=180&&st.avgDur!=null&&st.avgDur>=60)a.push(['red','分娩が近い可能性（目安）','記録した直近の痛みの平均で、間隔が約3分以内・持続が約60秒以上です。分娩の準備と、産科医療機関への連絡を考えてください。']);
+  if(w>=22&&w<37&&st.regular&&st.avgIntv!=null&&st.avgIntv<=600){preterm=true;a.push(['red','早産の可能性がある痛み・張り（目安）','妊娠37週未満で、規則的な痛みや張りが続いています。左側臥位・安静とし、週数・母児の状態・搬送時間をふまえ、地域の決まりに沿って周産期の対応ができる医療機関へ連絡・搬送してください。']);}
+  if(w<37&&!preterm&&(st.n>0||has('bleeding')||has('rupture')))a.push(['amber','妊娠37週未満です','痛み・張り・出血・破水があるときは、目安が出なくても産科医療機関へ連絡してください。']);
   if(has('bleeding'))a.push(['amber','性器出血あり','出血量とショック指数を確認し、バイタル・意識を続けて見てください。持続する腹痛やショックの兆候があれば常位胎盤早期剝離も考え、速やかに産科へ連絡・搬送してください。']);
   if(has('rupture'))a.push(['amber','破水あり','時刻・羊水の色（混濁・血性）を記録してください。臍帯が見えるときは臍帯脱出として地域の決まりに沿って対応し、速やかに搬送してください。']);
   if(has('fm'))a.push(['amber','胎動の減少','胎児の状態が悪い可能性があります。産科医療機関へ伝えてください。']);
@@ -693,11 +729,12 @@ function laborCard(){
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div class="label">陣痛タイマー</div>';
   h+='<button class="lab-small" onclick="labReset()">新しい傷病者（リセット）</button></div>';
   if(lab.run){
-    h+='<div class="lab-run" id="lab-run">'+labMS((Date.now()-lab.run)/1000)+'</div><div style="text-align:center;font-size:15px;color:var(--text2);margin-bottom:8px;">張っています（'+labClock(lab.run)+'〜）</div>';
+    h+='<div class="lab-run" id="lab-run">'+labMS((Date.now()-lab.run)/1000)+'</div><div style="text-align:center;font-size:15px;color:var(--text2);margin-bottom:8px;">痛みがあります（'+labClock(lab.run)+'〜）</div>';
     h+='<button class="lab-btn stop" onclick="labStop()">おさまった</button>';
   }else{
-    h+='<button class="lab-btn go" onclick="labStart()">張り始め</button>';
+    h+='<button class="lab-btn go" onclick="labStart()">痛み始め</button>';
   }
+  h+='<div class="hint" style="margin-top:8px;">痛みのない張りも「痛み始め」「おさまった」で記録してください。<br><b style="color:var(--danger);">急な強い痛み、おさまらない痛みや張りは、出血がなくても常位胎盤早期剥離などを疑い、計測を待たずに産科医療機関へ連絡してください。</b></div>';
   h+='<div class="lab-stats">';
   h+='<div class="lab-stat"><span class="label">前回からの間隔</span><b>'+labMS(st.lastIntv)+'</b></div>';
   h+='<div class="lab-stat"><span class="label">直近の持続</span><b>'+labMS(st.lastDur)+'</b></div>';
@@ -706,14 +743,14 @@ function laborCard(){
   h+='</div>';
   labAlerts(st).forEach(function(a){h+='<div class="lab-alert '+a[0]+'"><b>'+a[1]+'</b>'+a[2]+'</div>';});
   var lastDone=lab.c.length&&lab.c[lab.c.length-1].e?lab.c[lab.c.length-1]:null;
-  h+='<div class="label" style="margin-top:12px;">直前の張りの強さ</div><div class="lab-chips">';
+  h+='<div class="label" style="margin-top:12px;">直前の痛みの強さ</div><div class="lab-chips">';
   ['弱','中','強'].forEach(function(k){h+='<button class="lab-chip'+(lastDone&&lastDone.k===k?' on':'')+'" onclick="labStrength(\''+k+'\')"'+(lastDone?'':' disabled')+'>'+k+'</button>';});
   h+='</div><div class="label" style="margin-top:6px;">所見（押した時刻で記録）</div><div class="lab-chips">';
   LAB_EVENTS.forEach(function(e){h+='<button class="lab-chip" onclick="labEvent(\''+e[0]+'\')">'+e[1]+'</button>';});
   h+='</div><div style="display:flex;gap:6px;"><input id="lab-memo" class="lab-memo" type="text" aria-label="ひと言メモ" placeholder="ひと言メモ" value="'+labEsc(labDraft)+'" oninput="labDraft=this.value"/><button class="lab-small" onclick="labMemo()">記録</button></div>';
   // 履歴（新しい順）
   var rows=labRows(),log=[];
-  rows.forEach(function(r){log.push({t:r.start,html:'<td>'+labClock(r.start)+'</td><td>陣痛</td><td>'+(r.dur==null?'張っています':Math.round(r.dur)+'秒')+'</td><td>'+(r.intv==null?'--':labMS(r.intv))+'</td><td>'+labEsc(r.str)+'</td>'});});
+  rows.forEach(function(r){log.push({t:r.start,html:'<td>'+labClock(r.start)+'</td><td>陣痛</td><td>'+(r.dur==null?'痛みがあります':Math.round(r.dur)+'秒')+'</td><td>'+(r.intv==null?'--':labMS(r.intv))+'</td><td>'+labEsc(r.str)+'</td>'});});
   lab.ev.forEach(function(e){var name=e.t==='memo'?'メモ':(LAB_EVENTS.filter(function(x){return x[0]===e.t;})[0]||['',''])[1];
     log.push({t:e.at,html:'<td>'+labClock(e.at)+'</td><td colspan="4">'+labEsc(name)+(e.x?'：'+labEsc(e.x):'')+'</td>'});});
   log.sort(function(a,b){return b.t-a.t;});
@@ -725,7 +762,7 @@ function laborCard(){
     h+='</table>';
     if(log.length>3)h+='<button class="lab-small" style="width:100%;margin-top:8px;" onclick="labAll=!labAll;labRefresh();">'+(labAll?'新しい3件だけにする':'すべて見る（'+log.length+'件）')+'</button>';
   }else h+='<div style="font-size:15px;color:var(--text3);padding:8px 0;">まだ記録はありません</div>';
-  h+='<div style="font-size:13px;color:var(--text3);margin-top:8px;line-height:1.6;">間隔＝前の張り始めから今回の張り始めまで。平均は直近3回。目安の表示は判断の補助です。目安が出なくても分娩が早く進むことがあります（特に経産婦）。いきみ感・児頭の見え方・出血・破水も確かめ、早めに産科へ連絡してください。記録はこの端末にだけ残ります。</div>';
+  h+='<div style="font-size:13px;color:var(--text3);margin-top:8px;line-height:1.6;">間隔＝前の痛み始めから今回の痛み始めまで。平均は直近3回。目安の表示は判断の補助です。目安が出なくても分娩が早く進むことがあります（特に経産婦）。いきみ感・児頭の見え方・出血・破水も確かめ、早めに産科へ連絡してください。記録はこの端末にだけ残ります。</div>';
   h+='</div>';
   return h;
 }
@@ -763,6 +800,7 @@ function render(){
   if(state.tab==='assessment')main.innerHTML=renderAssessment();
   else if(state.tab==='reasoning')main.innerHTML=renderReasoning();
   else main.innerHTML=renderReference();
+  if(dateDraft&&state.tab!=='assessment')main.insertAdjacentHTML('afterbegin','<div class="lab-alert amber" role="status"><b>決定していない日付があります</b>'+state.weeks+'週'+state.days+'日で表示しています。最初の画面で日付を決定するか、取り消してください。</div>');
   labTick();
   var pos=logic.pos;
   var footer=document.getElementById('footer');
