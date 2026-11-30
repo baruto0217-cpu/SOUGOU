@@ -185,13 +185,13 @@ var diseases=[
   {id:'cervical_shock',name:'子宮頸部ショック',range:[2,22],pathology:'流産時などに内容物が子宮頸管に嵌入し、迷走神経刺激によりショックを来す。',findings:'下腹部痛、出血。迷走神経反射による「徐脈」と「血圧低下」が特徴。',action:'内容物除去が必要。体位調整と速やかな搬送。'},
   {id:'hyperemesis',name:'つわり・妊娠悪阻',range:[4,14],pathology:'ヒト絨毛性ゴナドトロピンの上昇等による消化器症状。重症化すると脱水やケトーシスを来す。',findings:'頻回な嘔吐、体重減少、皮膚の乾燥（脱水）。',action:'脱水の評価。輸液開始前または同時にビタミンB1（チアミン）を別途投与（最低7日間100mg/日、その後維持量50mg/日）。ウェルニッケ脳症予防のため必須。'},
   {id:'ectopic',name:'異所性妊娠',range:[0,11],pathology:'子宮体部以外への着床。卵管破裂時は腹腔内大量出血でショックとなる。',findings:'下腹部痛、不正出血。破裂時はショック指数上昇、冷汗。',action:'緊急手術が可能な医療機関への最優先搬送。'},
-  {id:'incompetence',name:'子宮頸管無力症',range:[12,37],pathology:'無痛性に頸管が開大し、胎胞が脱出する早産の主要原因。',findings:'自覚症状は少ないが、脱出感や帯下の増加。',action:'絶対安静。腹圧をかけない水平保持での搬送。'},
+  {id:'incompetence',name:'子宮頸管無力症',range:[12,37],pathology:'無痛性に頸管が開大し、胎胞が脱出する早産の主要原因。',findings:'自覚症状は少ないが、脱出感や帯下の増加。',action:'絶対安静。腹圧をかけず、ストレッチャーを水平に保って搬送する。妊娠20週以降は左側臥位を基本とする。'},
   {id:'hellp_syndrome',name:'HELLP症候群',range:[20,42],pathology:'溶血、肝酵素上昇、血小板減少。診断遅延は肝破裂を招く極めて危険な状態。ほとんどの症例が27〜37週に発生するが、20%が分娩後48時間以内、分娩後1週間以内にも発症する可能性がある。',findings:'心窩部痛（胃痛と誤認しやすい）、右季肋部痛、悪心、黄疸。高血圧がなくても発症する（妊娠高血圧症候群を合併しない型に注意）。',action:'迅速な妊娠終結が必要。急性妊娠脂肪肝との鑑別困難。総合周産期センターへ最優先搬送。'},
   {id:'placenta_previa',name:'前置胎盤',range:[24,39],pathology:'胎盤が子宮口を覆う。突然の大出血（警告出血）リスクがある。',findings:'無痛性の突発的な鮮血。',action:'【内診厳禁】大出血を誘発する。安静を保ち帝王切開可能施設へ。'},
   {id:'eclampsia',name:'子癇',range:[20,42],pathology:'妊娠20週以降の痙攣。脳出血を合併しやすく、母体死亡リスクが高い。子癇の20%は分娩後48時間以内に発生する。',findings:'強直性・間代性痙攣。前駆症状に頭痛、視覚障害。',action:'気道確保→側臥位→酸素投与→バイタル監視。刺激回避（遮光・静音）し緊急搬送。硫酸マグネシウムは痙攣再発予防のために投与。'},
   {id:'hdp_logic',name:'妊娠高血圧症候群',range:[20,42],pathology:'高血圧を主症状とする。脳出血、腎不全、胎盤剥離の原因となる。',findings:'収縮期血圧140以上、重い頭痛、目がチカチカする。',action:'安静、刺激回避。高次施設への搬送。'},
   {id:'pa_logic',name:'常位胎盤早期剥離',range:[22,42],pathology:'分娩前に胎盤が剥がれ、母体の播種性血管内凝固（DIC）と胎児死亡を招く緊急事態。',findings:'持続的腹痛、板状硬、ショック指数上昇、胎動消失。古典的三徴（出血・疼痛・子宮硬直）は10%のみに出現。最も多い組み合わせは「出血+胎児心拍異常」（39%）。出血が外から見えない場合（隠れた出血）が18%存在する。',action:'最優先搬送。総合周産期センターが第一選択。'},
-  {id:'afe_logic',name:'羊水塞栓症',range:[22,42],pathology:'羊水成分による激しいショック・肺塞栓・播種性血管内凝固（DIC）。正期産に多いが、妊娠37週未満でも発症しうる。発生率は10万出生あたり1.9〜6.1例。分娩中〜産後30分以内に突然発症。',findings:'突然の呼吸困難、心肺停止、さらさらした止まらない出血。',action:'心肺蘇生、右室不全管理、DIC対策。大量輸血体制のある施設へ。'},
+  {id:'afe_logic',name:'羊水塞栓症',range:[22,42],pathology:'羊水成分による激しいショック・肺塞栓・播種性血管内凝固（DIC）。正期産に多いが、妊娠37週未満でも発症しうる。発生率は10万出生あたり1.9〜6.1例。分娩中〜産後30分以内に突然発症。',findings:'突然の呼吸困難、心肺停止、さらさらした止まらない出血。',action:'ショックには酸素投与などで対応する。心停止ならすぐに心肺蘇生。大量輸血体制のある施設へ。医療機関では、右室不全の管理とDIC対策を行う。'},
   {id:'aflp',name:'急性妊娠脂肪肝',range:[28,40],pathology:'産科ガイドライン2023：妊娠後期の肝脂肪変性。HELLP症候群と鑑別困難で、同じ項目に収載。低血糖・凝固障害・腎不全を合併し、母児死亡リスクが高い重篤疾患。',findings:'全身倦怠感・悪心嘔吐・黄疸・右季肋部痛。低血糖（発汗・意識障害・振戦）を合併することがある。HELLP症候群と症状が重複。',action:'低血糖補正（ブドウ糖投与）しながら緊急搬送。総合周産期センターで緊急妊娠終結が必要。早期認識・早期分娩が予後を左右する。'},
   {id:'pph',name:'産後の出血',range:[37,42],pathology:'産科ガイドライン2023：分娩後500mL以上の出血。子宮弛緩が最多原因（約80%）。血圧低下は遅れて現れるためショック指数監視が重要。ショック指数1.0以上で急性循環不全対応が必要。',findings:'産科ガイドライン2023の基準：心拍数100回/分以上の頻脈 または ショック指数1.0以上 または 興奮・不穏・不安などの意識状態 → 急性循環不全と判断。分娩後の大量性器出血、子宮軟性（弛緩）。',action:'産科ガイドライン2023：①酸素投与②血液検査（フィブリノゲン含む）輸血準備③トラネキサム酸投与を考慮。子宮底輪状マッサージ。自施設困難なら大量輸血対応施設へ緊急搬送。'},
   {id:'preterm',name:'切迫早産',range:[22,37],pathology:'妊娠22週〜37週未満に規則的な子宮収縮が出現し、頸管短縮・開大が進行する状態。子宮頸管無力症（無痛性）とは異なり、収縮性の腹痛を伴う。22〜28週は超低出生体重管理が必要で新生児集中治療室を完備した施設が必須。',findings:'5〜10分間隔の規則的な下腹部緊満感・子宮収縮（収縮時に腹部が硬くなる）。腰背部痛、少量の性器出血や帯下増加を伴うことがある。破水感を伴う場合はより緊急。',action:'子宮収縮抑制薬投与可能な施設へ搬送。左側臥位・安静。22〜28週の超早産期は新生児集中治療室と、母体・胎児集中治療室を備えた総合周産期センターが必須。'},
@@ -215,8 +215,8 @@ function getSI(){
 
 function getSIGrade(si){
   if(!si)return null;
-  if(si>=2.0)return{level:3,label:'2.0以上',color:'#7f1d1d',badge:'最重篤',est:'危機的出血の宣言基準（ショック指数1.5以上）を超過。出血量の公式記載なし'};
-  if(si>=1.5)return{level:2,label:'1.5以上',color:'#b91c1c',badge:'危険',est:'推定出血約2.5L（目安）・危機的出血の宣言基準'};
+  if(si>=2.0)return{level:3,label:'2.0以上',color:'#7f1d1d',badge:'最重篤',est:'産科危機的出血の宣言基準（ショック指数1.5以上）を超過。出血量の公式記載なし'};
+  if(si>=1.5)return{level:2,label:'1.5以上',color:'#b91c1c',badge:'危険',est:'推定出血約2.5L（目安）・産科危機的出血の宣言基準'};
   if(si>=1.0)return{level:1,label:'1.0以上',color:'#92400e',badge:'要注意',est:'推定出血約1.5L（目安）'};
   return{level:0,label:'基準内',color:'var(--ok)',badge:'基準内',est:''};
 }
@@ -312,7 +312,7 @@ function getLogic(){
   if(s.prolapseSensation&&w<37)redFlags.push({name:'子宮頸管無力症（腹圧禁忌）',id:'incompetence'});
   if(s.bleedingWithPain&&w<22)redFlags.push({name:'流産・切迫流産',id:'abortion'});
   if(hr<60&&s.bleedingWithPain&&w<22)redFlags.push({name:'子宮頸部ショック（迷走神経反射）',id:'cervical_shock'});
-  if(s.dyspnea&&w>=34)redFlags.push({name:'羊水塞栓症 疑い（突然の呼吸困難。ショック・心停止ならすぐに心肺蘇生）',id:'afe_logic'});
+  if(s.dyspnea&&w>=34)redFlags.push({name:'羊水塞栓症 疑い（突然の呼吸困難。ショックなら酸素投与など、心停止ならすぐに心肺蘇生）',id:'afe_logic'});
   if(s.fetalMovementReduced)redFlags.push({name:'胎児機能不全 疑い（胎動消失は最重要サイン）',id:'pa_logic'});
   // 追加疾患ロジック
   if(s.regularContractions&&w>=22&&w<37)redFlags.push({name:'切迫早産（規則的収縮）',id:'preterm'});
@@ -576,7 +576,7 @@ function renderReference(){
     return'<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:9px;background:'+p[2]+';"><div style="font-size:17px;font-weight:700;font-family:var(--mono);color:'+p[3]+';width:84px;flex-shrink:0;">'+p[0]+'</div><div style="font-size:15px;font-weight:600;color:'+p[3]+';">'+p[1]+'</div></div>';
   }).join('')+
   '</div>'+
-  '<div style="font-size:13px;color:var(--text2);margin-top:6px;padding:8px;background:var(--bg2);border-radius:8px;">産科ガイドライン2023 CQ418-2：ショック指数1で約1.5L、1.5で約2.5Lの出血量が推測されます（確定した換算値ではなく目安）。ショック指数1以上で輸血準備・高次施設への搬送考慮、ショック指数1.5以上・産科DIC（播種性血管内凝固）スコア8点以上・フィブリノゲン150mg/dL以下で産科危機的出血を宣言（対応指針2022）。「要注意」「危険」「最重篤」の区分名とショック指数2.0以上の扱いは本アプリ独自で、指針の記載ではありません。血圧低下はショック指数上昇より遅れて出現するため、ショック指数による早期評価が重要。</div>'+
+  '<div style="font-size:13px;color:var(--text2);margin-top:6px;padding:8px;background:var(--bg2);border-radius:8px;">産科ガイドライン2023 CQ418-2：ショック指数1で約1.5L、1.5で約2.5Lの出血量が推測されます（確定した換算値ではなく目安）。ショック指数1以上で輸血準備・高次施設への搬送考慮。<br><b>「産科危機的出血」の宣言（対応指針2022）：</b>医療機関で分娩後の異常出血に対応したあと、次の<b>どれか1つ</b>に当てはまるとき。救急隊が搬送を待つための基準ではありません。<br>・出血が続き、バイタルサインの異常（乏尿、末梢循環不全）がある<br>・ショック指数1.5以上<br>・産科DIC（播種性血管内凝固）スコア8点以上<br>・フィブリノゲン150mg/dL未満<br>「要注意」「危険」「最重篤」の区分名とショック指数2.0以上の扱いは本アプリ独自で、指針の記載ではありません。血圧低下はショック指数上昇より遅れて出現するため、ショック指数による早期評価が重要。</div>'+
   '</div>'+
   '<div style="margin-bottom:14px;">'+
   '<div class="label" style="margin-bottom:8px;color:var(--purple);">妊娠高血圧症候群の診断基準（産科ガイドライン2023 CQ309-1）</div>'+
@@ -602,7 +602,7 @@ function renderReference(){
   '<div style="display:flex;flex-direction:column;gap:6px;">'+
   '<div style="padding:10px 12px;border-radius:9px;background:#fef2f2;border:1.5px solid #f87171;"><div style="font-size:15px;font-weight:700;color:#991b1b;">妊娠20週以降 → 左側臥位 厳守</div><div style="font-size:15px;color:#7f1d1d;margin-top:3px;">仰臥位低血圧症候群（大動脈・下大静脈圧迫）の予防。産科ガイドライン2023：左側臥位が最善、仰臥位は好ましくない。</div></div>'+
   '<div style="padding:10px 12px;border-radius:9px;background:#fffbeb;border:0.5px solid #fcd34d;"><div style="font-size:15px;font-weight:700;color:#b45309;">妊娠12〜19週 → 左側臥位 推奨</div><div style="font-size:15px;color:#92400e;margin-top:3px;">子宮増大に伴い仰臥位の影響が出始める時期。可能であれば左側臥位。</div></div>'+
-  '<div style="padding:10px 12px;border-radius:9px;background:var(--bg2);border:0.5px solid var(--border);"><div style="font-size:15px;font-weight:700;color:var(--text);">子宮頸管無力症（胎胞脱出） → トレンデレンブルグ位</div><div style="font-size:15px;color:var(--text2);margin-top:3px;">頭低位（逆トレンデレンブルグ）は禁忌。胎胞への重力を軽減する体位を選択。</div></div>'+
+  '<div style="padding:10px 12px;border-radius:9px;background:var(--bg2);border:0.5px solid var(--border);"><div style="font-size:15px;font-weight:700;color:var(--text);">子宮頸管無力症（胎胞脱出の疑い） → 寝かせたまま安静、体位は産科医師に確認</div><div style="font-size:15px;color:var(--text2);margin-top:3px;">立たせない・歩かせない・いきませない。ストレッチャーは水平にし、妊娠20週以降は左側臥位を基本とする。骨盤を高くするなど体位を変えるときは、母体の状態を伝えて産科医師に確認する。</div></div>'+
   '</div></div>'+
   '<div style="margin-top:14px;"><div class="label" style="margin-bottom:8px;">産科ガイドライン2023で参照した項目</div>'+
   '<div class="hint">常位胎盤早期剥離：CQ308<br>妊娠高血圧症候群：CQ309-1<br>子癇：CQ309-3<br>HELLP症候群・急性妊娠脂肪肝：CQ312<br>産後の出血：CQ418<br>ショック指数：CQ418-2</div></div>'+
