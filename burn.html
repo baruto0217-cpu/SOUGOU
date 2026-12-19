@@ -28,6 +28,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku
 .meth2{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #D3D1C7;border-radius:10px;overflow:hidden;margin-bottom:14px;background:#fff}
 .m2b{padding:13px 8px;font-size:13px;border:none;background:transparent;color:#5F5E5A;cursor:pointer;text-align:center;min-height:48px;font-weight:500;line-height:1.35}
 .m2b.on{background:#FFF0EB;color:#D85A30;font-weight:600}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 13px;margin:-4px 0 12px;border:1px solid #D3D1C7;border-radius:10px;background:#fff;color:#5F5E5A;cursor:pointer;font-size:14px;font-weight:600;text-align:left;min-height:48px}
+.tog small{display:block;font-size:11px;font-weight:400;color:#888780}
+.tog .sw{flex:none;padding:4px 12px;border-radius:999px;background:#E8E6E0;color:#5F5E5A;font-size:13px}
+.tog.on{border-color:#534AB7;background:#EEEDFE;color:#3C3489}
+.tog.on .sw{background:#534AB7;color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90%;background:#2C2C2A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;line-height:1.5;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+#toast.show{opacity:1}
 .deg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
 .db{padding:11px 4px;font-size:12px;border:1px solid #D3D1C7;border-radius:10px;background:#fff;color:#5F5E5A;cursor:pointer;text-align:center;min-height:52px;line-height:1.4;font-weight:500}
 .leg-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -161,7 +168,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku
 
   <!-- 操作ガイド（常時表示） -->
   <div style="background:#F5F4F0;border:1px solid #E8E6E0;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:13px;color:#5F5E5A;line-height:1.6">
-    <span id="guide-body">部位をタップすると登録シートが開きます。深度ボタンを先に選ぶと初期値として使われます。<br><b>頭・首・腕・脚は、前面と後面を別々にタップします</b>（それぞれ、その部位の半分の%）。</span>
+    <span id="guide-body"><b>深度ボタンを先に選ぶと、部位をタップするだけで登録されます。</b>登録した部位をもう一度タップすると、直したり消したりできます。深度を選ばずにタップすると登録シートが開きます。<br>頭・首・腕・脚は前面と後面が別の区画です（それぞれ、その部位の半分の%）。<b>「前後いっしょ」をオンにすると、両方を1回で登録します。</b></span>
     <span id="guide-palm" style="display:none">部位をタップするとシートが開きます。手掌1個 ≈ 1% として個数をそのまま入力できます。<br><b>頭・首・腕・脚は、前面と後面を別々にタップします。</b></span>
   </div>
 
@@ -172,6 +179,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku
     <button class="db" id="d2" onclick="selDeg(2)" style="border-color:#D85A30;color:#712B13">Ⅱ度<br><span style="font-size:10px;color:#888780">真皮</span></button>
     <button class="db" id="d3" onclick="selDeg(3)" style="border-color:#791F1F;color:#501313">Ⅲ度<br><span style="font-size:10px;color:#888780">全層</span></button>
   </div>
+
+  <button class="tog" id="tog-both" onclick="togBoth()"><span>前後いっしょ<small>頭・首・腕・脚の前面と後面を1回で登録</small></span><span class="sw" id="tog-both-sw">オフ</span></button>
 
   <div id="figw" style="margin-bottom:8px"></div>
 
@@ -475,6 +484,7 @@ let mode='adult', curDeg=0, meth='body';
 let partDeg={};   // body mode: id -> 1|2|3
 let palmData={};  // palm mode: id -> {deg, pct}
 let sheetId=null, sheetDeg=2;
+let both=false;   // 前後いっしょ
 
 // ９の法則・５の法則の表
 const NINE=[['頭部','8%（前4・後4）'],['頸部','1%（前0.5・後0.5）'],['胸部（前面）','9%'],['腹部（前面）','9%'],['上背部（後面）','9%'],['腰背部・臀部（後面）','9%'],['会陰部','1%'],['上腕（片側）','4%（前2・後2）'],['前腕（片側）','3%（前1.5・後1.5）'],['手（片側）','2%（前1・後1）'],['大腿（片側）','9%（前4.5・後4.5）'],['下腿（片側）','7%（前3.5・後3.5）'],['足部（片側）','2%（前1・後1）']];
@@ -520,6 +530,7 @@ function setMeth(m){
   document.getElementById('mbody').classList.toggle('on',m==='body');
   document.getElementById('mpalm').classList.toggle('on',m==='palm');
   document.getElementById('deg-btns').style.display=m==='body'?'grid':'none';
+  document.getElementById('tog-both').style.display=m==='body'?'':'none';
   document.getElementById('guide-body').style.display=m==='body'?'':'none';
   document.getElementById('guide-palm').style.display=m==='palm'?'':'none';
   refreshFig(); calc();
@@ -544,7 +555,38 @@ function selDeg(d){
   });
 }
 
+// 前面⇔後面の相手（頭・首・腕・脚だけ。体幹は対象外）
+function partnerOf(id){
+  if(id.startsWith('trunk'))return null;
+  const m=id.match(/^(.*)_(f|b)$/); if(!m)return null;
+  const q=m[1]+'_'+(m[2]==='f'?'b':'f');
+  return PARTS.some(p=>p.id===q)?q:null;
+}
+function togBoth(){
+  both=!both;
+  document.getElementById('tog-both').classList.toggle('on',both);
+  document.getElementById('tog-both-sw').textContent=both?'オン':'オフ';
+}
+let toastT=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800);
+}
+const DEG_NAME=['','Ⅰ度','Ⅱ度','Ⅲ度'];
+const labelOf=id=>PARTS.find(p=>p.id===id)?.label||id;
+// 部位全体をその深度で登録。前後いっしょなら、まだ登録していない相手側も登録
+function quickReg(id,deg){
+  const done=[id];
+  partDeg[id]=deg; delete palmData[id];
+  const q=both?partnerOf(id):null;
+  if(q && getPartDeg(q)===null){partDeg[q]=deg; delete palmData[q]; done.push(q);}
+  refreshFig(); calc();
+  toast(done.map(labelOf).join('・')+' を'+DEG_NAME[deg]+'で登録');
+}
 function tapPart(id){
+  // すぐ登録：人体図で深度を選んであり、まだ登録していない部位
+  if(meth==='body' && curDeg>0 && getPartDeg(id)===null){quickReg(id,curDeg);return;}
   openSheet(id);
 }
 
@@ -678,7 +720,13 @@ function applySheet(){
   palmData[sheetId]={deg:sheetDeg,pct};
   // bodyモードの場合はpartDegも深度に合わせて更新（人体図の色のため）
   if(meth==='body') partDeg[sheetId]=sheetDeg;
+  let msg='';
+  if(meth==='body' && both && Math.abs(pct-max)<0.01){
+    const q=partnerOf(sheetId);
+    if(q && getPartDeg(q)===null){partDeg[q]=sheetDeg; delete palmData[q]; msg=labelOf(sheetId)+'・'+labelOf(q)+' を'+DEG_NAME[sheetDeg]+'で登録';}
+  }
   closeSheet(); refreshFig(); calc();
+  if(msg)toast(msg);
 }
 function deleteSheet(){
   delete palmData[sheetId];
@@ -886,5 +934,6 @@ document.getElementById('overlay').addEventListener('click', function(e){
   if(e.target === this) closeSheet();
 });
 </script>
+<div id="toast"></div>
 </body>
 </html>
