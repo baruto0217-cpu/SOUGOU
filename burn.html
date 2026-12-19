@@ -184,7 +184,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku
     <div class="leg"><div class="lsw" style="background:#791F1F;border-color:#501313"></div>Ⅲ度</div>
   </div>
 
-  <div class="sh">特別部位・全周性（Ⅱ度以上があればタップ）</div>
+  <div class="sh">特別部位・全周性（Ⅱ度以上があればタップ）・煙の吸入</div>
   <div class="card">
     <div class="spc-grid">
       <button class="spc-b" id="spc-face" onclick="togSpc('face')">顔面</button>
@@ -193,12 +193,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku
       <button class="spc-b" id="spc-peri" onclick="togSpc('peri')">会陰部・外陰部</button>
       <button class="spc-b" id="spc-joint" onclick="togSpc('joint')">主な関節部</button>
       <button class="spc-b" id="spc-circ" onclick="togSpc('circ')">全周性（胸・腹・四肢）</button>
+      <button class="spc-b" id="spc-smoke" onclick="togSpc('smoke')" style="grid-column:1/-1">煙を吸った・閉じた空間での火災</button>
     </div>
   </div>
 
   <div class="sh">計算結果</div>
   <div class="result-big">
-    <div class="rl">熱傷面積 TBSA（Ⅱ度＋Ⅲ度）</div>
+    <div class="rl">熱傷面積 TBSA（Ⅱ度＋Ⅲ度）<span style="font-weight:400">　注意はこの数字で判定（概算）</span></div>
     <div><span class="rv" id="tbsav">0.0</span><span class="ru">%</span></div>
   </div>
   <div class="mc2">
@@ -211,7 +212,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku
   <div class="slbl" id="slbl" style="color:#888780">－</div>
   <div id="bibox"></div>
   <div id="advbox" style="margin-top:10px"></div>
-  <button class="rbtn" onclick="resetAll()">リセット</button>
+  <button class="rbtn" onclick="resetAll()">リセット（登録・特別部位・深度の選択を消す）</button>
   <div class="fn">※ 参考値です。必ず医師による診察・判断を受けてください。</div>
   <div class="sh">選択部位の内訳</div>
   <div class="card" id="plist">
@@ -288,12 +289,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku
   <div class="si"><div class="sn">1</div><div><div class="st">患者の手を確認する</div><div class="sd">評価者ではなく患者自身の手掌を基準にします。指5本を閉じた状態（手掌＋指）が約1%です。</div></div></div>
   <div class="si"><div class="sn">2</div><div><div class="st">熱傷部位に手掌を当てていく（イメージ）</div><div class="sd">患者の手掌サイズを頭の中でイメージしながら、熱傷部位が何手掌分に相当するか数えます。</div></div></div>
   <div class="si"><div class="sn">3</div><div><div class="st">計算タブで「手掌法で面積入力」を選んで部位をタップ</div><div class="sd">人体図の部位をタップすると入力シートが開きます。手掌の個数をそのまま%として入力し、深度を選んで登録します。</div></div></div>
-  <div class="si"><div class="sn">4</div><div><div class="st">Ⅱ度以上の部分の手掌数 ≈ 熱傷面積（%）</div><div class="sd">数えた手掌数がそのままTBSA（%）になります。例：8手掌分 → 約8%。部位ごとに深度を分けて入力することで正確なBIも計算できます。</div></div></div>
-  <div class="tip"><h4>注意点</h4><p>手掌法は1〜2%程度の誤差が生じやすいため、広範囲の熱傷では９の法則（成人）や５の法則（小児）と組み合わせます。体型（肥満・小児）によっても誤差が生じることがあります。</p></div>
+  <div class="si"><div class="sn">4</div><div><div class="st">Ⅱ度以上の部分の手掌数 ≈ 熱傷面積（%）</div><div class="sd">数えた手掌数がそのままTBSA（%）になります。例：8手掌分 → 約8%。部位ごとに深度を分けて入力するとBIも出ますが、どちらも目安です。</div></div></div>
+  <div class="tip"><h4>注意点</h4><p>手掌法は概算です。広範囲の熱傷では９の法則（成人）や５の法則（小児）と組み合わせます。体型（肥満・小児）によっても誤差が生じることがあります。</p></div>
 </div>
 
 <div class="pane" id="tab-nine">
-  <div class="ih"><div class="ih-n">2</div><div class="ih-t">ルールオブナイン（成人用）</div><div class="ih-d">体を9%または18%の区画に分割して面積を推定します。成人に適用し、迅速に計算できる標準的な方法です。</div><span class="ih-tag">成人のみ適用</span></div>
+  <div class="ih"><div class="ih-n">2</div><div class="ih-t">９の法則（成人・高齢者用）</div><div class="ih-d">体を9%または18%の区画に分割して面積を推定します。成人に適用し、迅速に計算できる標準的な方法です。</div><span class="ih-tag">成人・高齢者に使用</span></div>
   <div class="card" id="ninetbl"></div>
   <div class="si"><div class="sn">1</div><div><div class="st">熱傷部位を確認する</div><div class="sd">全身をざっくり観察し、どの区画が熱傷を受けているか把握します。</div></div></div>
   <div class="si"><div class="sn">2</div><div><div class="st">各区画の割合をあてはめる</div><div class="sd">頭・首・腕・脚は、前面と後面で半分ずつに分けて数えます（例：右大腿の前だけ → 4.5%）。</div></div></div>
@@ -372,16 +373,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku
   <div class="fn" style="margin:-6px 0 12px">所見を組み合わせて推定する目安です。水疱がまだできていない・破れていることや、深さが混在することもあります。深さを確かめるために水疱を破らないでください。※Ⅲ度でも周囲の浅い部分は痛むことがあります。</div>
 
   <div class="dmsg"><div class="dmsg-t">熱傷は受傷後に深くなることがあります</div>受傷早期は、とくにⅡ度の深さの判定が難しく、時間をおいた再評価が必要です。迷うときは深い熱傷の可能性を考え、推定した深度と「判定に迷った」ことを記録・申し送ります。</div>
-  <div class="dc" style="border-top-color:#EF9F27"><div class="dc-t" style="color:#BA7517">Ⅰ度（表皮熱傷）</div><div class="dc-r"><strong>深さ：</strong>表皮のみの損傷</div><div class="dc-r"><strong>症状：</strong>発赤・疼痛・熱感。水疱は形成されない。</div><div class="dc-r"><strong>治癒：</strong>通常、数日で瘢痕を残さず治る。</div><div class="dc-r"><strong>医療機関での治療：</strong>冷却・保湿などの保存的治療。植皮は不要。</div><div class="dc-r"><strong>面積：</strong>熱傷面積（%TBSA）はⅡ度・Ⅲ度の合計で、Ⅰ度は含めない（Ⅰ度は参考として別表示）。</div><span class="dtag" style="background:#FAEEDA;color:#854F0B">瘢痕なし</span></div>
-  <div class="dc" style="border-top-color:#D85A30"><div class="dc-t" style="color:#993C1D">Ⅱ度浅達性（SDB）</div><div class="dc-r"><strong>深さ：</strong>真皮浅層まで</div><div class="dc-r"><strong>症状：</strong>水疱形成・強い疼痛・ピンク色の創面。</div><div class="dc-r"><strong>治癒：</strong>通常1〜2週間程度で上皮化。色素の変化を残すことがある。</div><div class="dc-r"><strong>医療機関での治療：</strong>保存的治療が中心（水疱の扱いは部位や状態で判断）。</div><span class="dtag" style="background:#FAECE7;color:#712B13">保存的治療</span></div>
-  <div class="dc" style="border-top-color:#993C1D"><div class="dc-t" style="color:#712B13">Ⅱ度深達性（DDB）</div><div class="dc-r"><strong>深さ：</strong>真皮深層まで</div><div class="dc-r"><strong>症状：</strong>水疱・知覚の低下・白っぽい〜まだらな創面。</div><div class="dc-r"><strong>治癒：</strong>上皮化に3〜4週間以上かかることが多く、瘢痕・拘縮を残しやすい。</div><div class="dc-r"><strong>医療機関での治療：</strong>植皮術などの外科的治療が検討されることが多い。</div><span class="dtag" style="background:#FAECE7;color:#712B13">植皮検討</span></div>
-  <div class="dc" style="border-top-color:#501313"><div class="dc-t" style="color:#501313">Ⅲ度（全層熱傷）</div><div class="dc-r"><strong>深さ：</strong>表皮・真皮の全層（皮下組織に及ぶこともある）</div><div class="dc-r"><strong>症状：</strong>創面は無痛（神経の破壊）。白色・褐色〜黒色の硬い革のような皮膚。周囲は痛むことがある。</div><div class="dc-r"><strong>治癒：</strong>自然には治りにくい（小範囲なら周囲から治ることもある）。</div><div class="dc-r"><strong>医療機関での治療：</strong>一般に壊死組織の除去と植皮などの外科的治療を検討。集中治療の要否は面積・気道損傷・全身状態などで判断。</div><span class="dtag" style="background:#FCEBEB;color:#791F1F">外科的治療を検討</span></div>
+  <div class="dc" style="border-top-color:#EF9F27"><div class="dc-t" style="color:#BA7517">Ⅰ度（表皮熱傷）</div><div class="dc-r"><strong>深さ：</strong>表皮のみの損傷</div><div class="dc-r"><strong>症状：</strong>発赤・疼痛・熱感。水疱は形成されない。</div><div class="dc-r"><strong>治癒：</strong>通常、数日で瘢痕を残さず治る。</div><div class="dc-r"><strong>面積：</strong>熱傷面積（%TBSA）はⅡ度・Ⅲ度の合計で、Ⅰ度は含めない（Ⅰ度は参考として別表示）。</div></div>
+  <div class="dc" style="border-top-color:#D85A30"><div class="dc-t" style="color:#993C1D">Ⅱ度浅達性（SDB）</div><div class="dc-r"><strong>深さ：</strong>真皮浅層まで</div><div class="dc-r"><strong>症状：</strong>水疱形成・強い疼痛・ピンク色の創面。</div><div class="dc-r"><strong>治癒：</strong>通常1〜2週間程度で上皮化。色素の変化を残すことがある。</div></div>
+  <div class="dc" style="border-top-color:#993C1D"><div class="dc-t" style="color:#712B13">Ⅱ度深達性（DDB）</div><div class="dc-r"><strong>深さ：</strong>真皮深層まで</div><div class="dc-r"><strong>症状：</strong>水疱・知覚の低下・白っぽい〜まだらな創面。</div><div class="dc-r"><strong>治癒：</strong>上皮化に3〜4週間以上かかることが多く、瘢痕・拘縮を残しやすい。</div></div>
+  <div class="dc" style="border-top-color:#501313"><div class="dc-t" style="color:#501313">Ⅲ度（全層熱傷）</div><div class="dc-r"><strong>深さ：</strong>表皮・真皮の全層（皮下組織に及ぶこともある）</div><div class="dc-r"><strong>症状：</strong>創面は無痛（神経の破壊）。白色・褐色〜黒色の硬い革のような皮膚。周囲は痛むことがある。</div><div class="dc-r"><strong>治癒：</strong>自然には治りにくい（小範囲なら周囲から治ることもある）。</div></div>
   <div class="fn">出典：日本皮膚科学会「創傷・褥瘡・熱傷ガイドライン（2023）―6 熱傷診療ガイドライン（第3版）」、日本熱傷学会「熱傷診療ガイドライン〔改訂第3版〕」（2021）をもとに作成。図は模式図です。教育・訓練用の目安であり、診断に代わるものではありません。</div>
 </div>
 
 <div class="pane" id="tab-bi">
-  <div class="bc"><div class="bt">BI（Burn Index：熱傷指数）</div><div class="bd">Ⅱ度熱傷面積とⅢ度熱傷面積から予後を推定する指標です。</div><div class="bf">BI = Ⅲ度面積 + Ⅱ度面積 ÷ 2</div><table class="btab"><tr><th>BI</th><th>重症度</th><th>死亡率目安</th><th>対応</th></tr><tr><td>〜10</td><td style="color:#3B6D11;font-weight:600">軽症</td><td>極めて低い</td><td>外来・一般病棟</td></tr><tr><td>10〜20</td><td style="color:#BA7517;font-weight:600">中等症</td><td>低い</td><td>入院治療</td></tr><tr><td>20〜30</td><td style="color:#D85A30;font-weight:600">重症</td><td>10〜20%</td><td>熱傷専門施設</td></tr><tr><td>30〜40</td><td style="color:#993C1D;font-weight:600">最重症</td><td>30〜50%</td><td>ICU・集中治療</td></tr><tr><td>40〜</td><td style="color:#501313;font-weight:600">致死的</td><td>50%以上</td><td>救命処置優先</td></tr></table></div>
-  <div class="bc"><div class="bt">PBI（予後焼傷指数）</div><div class="bd">年齢とBIを組み合わせた予後指標です。高齢者の重症度評価に有用です。</div><div class="bf">PBI = BI + 年齢</div><table class="btab"><tr><th>PBI</th><th>予後</th></tr><tr><td>〜60</td><td style="color:#3B6D11;font-weight:600">救命の可能性が高い</td></tr><tr><td>60〜90</td><td style="color:#D85A30;font-weight:600">重篤・積極的治療が必要</td></tr><tr><td>90〜</td><td style="color:#501313;font-weight:600">救命困難な場合が多い</td></tr></table></div>
+  <div class="bc"><div class="bt">BI（Burn Index：熱傷指数）</div><div class="bd">Ⅱ度とⅢ度の面積から、熱傷の重さをみる指標です。</div><div class="bf">BI = Ⅲ度面積 + Ⅱ度面積 ÷ 2</div></div>
+  <div class="bc"><div class="bt">PBI（熱傷予後指数）</div><div class="bd">BIに年齢を加え、予後を推定する指標です。同じBIなら、年齢が高いほど数値が大きくなります。</div><div class="bf">PBI = BI + 年齢</div></div>
+  <div class="nb">BI・PBIは目安の数値です。深度の見立ては受傷直後には難しく、数値は変わることがあります。搬送先は、全身状態・気道・特別部位と地域の基準で判断してください。</div>
   
 </div>
 
@@ -463,7 +465,7 @@ function partIdOf(k,v){
 
 // 特別部位のチェック（面積に関わらず熱傷専門医療機関を考える部位）
 // 出典：日本熱傷学会 PBEC「熱傷専門医療機関への搬送基準」／日本皮膚科学会「熱傷診療ガイドライン」
-const SPC_NAMES={face:'顔面',hand:'手',foot:'足',peri:'会陰部・外陰部',joint:'主な関節部',circ:'全周性'};
+const SPC_NAMES={face:'顔面',hand:'手',foot:'足',peri:'会陰部・外陰部',joint:'主な関節部',circ:'全周性',smoke:'煙の吸入'};
 let spc={};
 
 const DF={0:'#FFFFFF',1:'#FFF8E0',2:'#F0997B',3:'#791F1F'};
@@ -550,7 +552,7 @@ let toastT=null;
 function toast(msg){
   const t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800);
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3000);
 }
 const DEG_NAME=['','Ⅰ度','Ⅱ度','Ⅲ度'];
 const labelOf=id=>PARTS.find(p=>p.id===id)?.label||id;
@@ -558,7 +560,7 @@ const labelOf=id=>PARTS.find(p=>p.id===id)?.label||id;
 function quickReg(id,deg){
   partDeg[id]=deg; delete palmData[id];
   refreshFig(); calc();
-  toast(labelOf(id)+' を'+DEG_NAME[deg]+'で登録');
+  toast(labelOf(id)+'（'+fmtPct(getPct(id))+'）を'+DEG_NAME[deg]+'で登録。一部だけなら、もう一度タップして%を直してください');
 }
 function tapPart(id){
   // すぐ登録：人体図で深度を選んであり、まだ登録していない部位
@@ -695,13 +697,12 @@ function applySheet(){
   // 常にpalmDataに保存（両モード共通で面積・深度の上書きを管理）
   palmData[sheetId]={deg:sheetDeg,pct};
   // bodyモードの場合はpartDegも深度に合わせて更新（人体図の色のため）
-  if(meth==='body') partDeg[sheetId]=sheetDeg;
+  partDeg[sheetId]=sheetDeg;
   closeSheet(); refreshFig(); calc();
 }
 function deleteSheet(){
   delete palmData[sheetId];
-  // bodyモードではpartDegも消す
-  if(meth==='body') delete partDeg[sheetId];
+  delete partDeg[sheetId];
   closeSheet(); refreshFig(); calc();
 }
 
@@ -713,21 +714,19 @@ function removePart(id){
 
 function calc(){
   let d1=0,d2=0,d3=0;
-  if(meth==='body'){
-    PARTS.forEach(p=>{
-      // palmData（修正値）があればそちらを優先、なければpartDeg＋既定値
-      if(palmData[p.id]){
-        const e=palmData[p.id];
-        if(e.deg===1)d1+=e.pct; else if(e.deg===2)d2+=e.pct; else d3+=e.pct;
-      } else if(partDeg[p.id]){
-        const d=partDeg[p.id],v=getPct(p.id);
-        if(d===1)d1+=v; else if(d===2)d2+=v; else d3+=v;
-      }
-    });
-  } else {
-    Object.entries(palmData).forEach(([id,e])=>{if(e.deg===1)d1+=e.pct;else if(e.deg===2)d2+=e.pct;else d3+=e.pct;});
-  }
-  const tbsa=d2+d3,all=d1+d2+d3,bi=d3+(d2/2);
+  // 人体図・手掌法のどちらでも同じ登録を数える（入力値があればそちら、なければ部位の既定値）
+  PARTS.forEach(p=>{
+    if(palmData[p.id]){
+      const e=palmData[p.id];
+      if(e.deg===1)d1+=e.pct; else if(e.deg===2)d2+=e.pct; else d3+=e.pct;
+    } else if(partDeg[p.id]){
+      const d=partDeg[p.id],v=getPct(p.id);
+      if(d===1)d1+=v; else if(d===2)d2+=v; else d3+=v;
+    }
+  });
+  // ⑧ 画面に出る小数1桁の値で判定する（表示と注意のずれを防ぐ）
+  const r1=x=>Math.round(x*10)/10;
+  const tbsa=r1(d2+d3),all=r1(d1+d2+d3),bi=r1(d3+(d2/2));
   document.getElementById('tbsav').textContent=tbsa.toFixed(1);
   document.getElementById('v1').innerHTML=d1.toFixed(1)+'<span class="mu">%</span>';
   document.getElementById('v2').innerHTML=d2.toFixed(1)+'<span class="mu">%</span>';
@@ -739,22 +738,15 @@ function calc(){
   document.getElementById('slbl').textContent=tbsa>0?sv.l:'－';
   document.getElementById('slbl').style.color=tbsa>0?sv.c:'#888780';
   const bb=document.getElementById('bibox');
-  if(all>0){const bs=getBiSev(bi);bb.innerHTML=`<div class="mc" style="margin-top:8px"><div class="ml">BI（熱傷指数）</div><div class="mv" style="color:${bs.c}">${bi.toFixed(1)}<span class="mu" style="color:${bs.c}"> ${bs.l}</span></div></div>`;}
+  if(all>0){bb.innerHTML=`<div class="mc" style="margin-top:8px"><div class="ml">BI（熱傷指数＝Ⅲ度＋Ⅱ度÷2・目安）</div><div class="mv">${bi.toFixed(1)}</div></div>`;}
   else bb.innerHTML='';
-  renderAdv(tbsa,d3,all,d2);renderPlist();
+  renderAdv(tbsa,r1(d3),all,d2);renderPlist();
 }
 function getSev(t){
   if(t<10)return{l:'10%未満（面積だけで軽症とは決めない）',c:'#3B6D11'};
-  if(t<20)return{l:'10〜19%',c:'#BA7517'};
-  if(t<30)return{l:'20〜29%',c:'#D85A30'};
+  if(t<20)return{l:'10%以上20%未満',c:'#BA7517'};
+  if(t<30)return{l:'20%以上30%未満',c:'#D85A30'};
   return{l:'30%以上（ロードアンドゴーの目安）',c:'#A32D2D'};
-}
-function getBiSev(b){
-  if(b<10)return{l:'軽症',c:'#3B6D11'};
-  if(b<20)return{l:'中等症',c:'#BA7517'};
-  if(b<30)return{l:'重症',c:'#D85A30'};
-  if(b<40)return{l:'最重症',c:'#993C1D'};
-  return{l:'致死的重症',c:'#501313'};
 }
 function degOf(ids){return ids.map(getPartDeg).some(d=>d===2||d===3);}
 function renderAdv(tbsa,d3,all,d2){
@@ -765,7 +757,7 @@ function renderAdv(tbsa,d3,all,d2){
   const weak=mode==='child'||mode==='elder';   // 小児・高齢者は少ない面積で基準に当たる
   const who=mode==='child'?'小児':mode==='elder'?'高齢者':'成人';
   const lim2=weak?10:20, lim3=weak?5:10;
-  const d23=d2+d3;   // Ⅱ度の基準は安全側に「Ⅱ度以上（Ⅱ度＋Ⅲ度）」で判定
+  const d23=tbsa;   // Ⅱ度の基準は安全側に「Ⅱ度以上（Ⅱ度＋Ⅲ度）」で判定（画面の熱傷面積と同じ値）
 
   // ① ロードアンドゴー（PBEC：熱傷面積がおおむね30%以上）
   if(tbsa>=30)it.push({t:'熱傷面積がおおむね30%以上：ロードアンドゴーです（PBECの基準）。面積は概算なので、30%に近いときは少なく見積もっていないか注意してください。面積が小さくても、ABCDに異常があればロードアンドゴーです。',c:'lg'});
@@ -776,7 +768,7 @@ function renderAdv(tbsa,d3,all,d2){
   }
 
   // ③ 特別部位（チェック＋成人・高齢者の図で手・足・会陰に登録があるもの）
-  const sp=new Set(spcOn.filter(k=>k!=='circ'));
+  const sp=new Set(spcOn.filter(k=>k!=='circ'&&k!=='smoke'));
   if(mode!=='child'){
     if(degOf(['r_hand_f','r_hand_b','l_hand_f','l_hand_b']))sp.add('hand');
     if(degOf(['r_foot_f','r_foot_b','l_foot_f','l_foot_b']))sp.add('foot');
@@ -792,8 +784,9 @@ function renderAdv(tbsa,d3,all,d2){
 
   // ④ 気道熱傷を疑う
   const neckHit=mode==='child'?headHit:degOf(['neck_f','neck_b']);
-  if(spc.face||(headHit&&neckHit)){
-    it.push({t:'顔面・頸部の熱傷：気道熱傷を疑います。嗄声・呼吸困難、口や鼻のスス、鼻毛や眉毛の焼失を確認してください。嗄声や呼吸困難があればロードアンドゴーです。',c:'w'});
+  if(spc.face||spc.smoke||(headHit&&neckHit)){
+    const why=spc.smoke&&!(spc.face||(headHit&&neckHit))?'煙の吸入・閉じた空間での火災':spc.smoke?'顔面・頸部の熱傷、煙の吸入・閉じた空間での火災':'顔面・頸部の熱傷';
+    it.push({t:why+'：気道熱傷を疑います。嗄声・呼吸困難、口や鼻のスス、鼻毛や眉毛の焼失を確認してください。はじめは症状がなくても悪くなることがあるので、くり返し観察します。嗄声や呼吸困難があればロードアンドゴーです。'+(spc.smoke?'煙を吸った疑いがあれば、症状がなくても、地域のプロトコールに従って酸素投与と搬送先の選定を行います。一酸化炭素中毒にも注意します。':''),c:'w'});
   }
 
   // ⑤ 全周性の深い熱傷
@@ -817,23 +810,14 @@ function renderAdv(tbsa,d3,all,d2){
 }
 function renderPlist(){
   const box=document.getElementById('plist');
-  let rows=[];
-  if(meth==='body'){
-    rows=PARTS.filter(p=>partDeg[p.id]||palmData[p.id]).map(p=>{
-      const hasCustom=!!palmData[p.id];
-      const deg=hasCustom?palmData[p.id].deg:partDeg[p.id];
-      const pct=hasCustom?palmData[p.id].pct:getPct(p.id);
-      const def=getPct(p.id);
-      const sub=hasCustom&&Math.abs(pct-def)>0.05?`修正済み（既定: ${def.toFixed(1)}%）`:null;
-      return{id:p.id,label:p.label,deg,pct,sub};
-    });
-  } else {
-    rows=PARTS.filter(p=>palmData[p.id]).map(p=>{
-      const e=palmData[p.id],def=getPct(p.id);
-      const sub=Math.abs(e.pct-def)>0.05?`手掌法入力値（既定: ${def.toFixed(1)}%）`:null;
-      return{id:p.id,label:p.label,deg:e.deg,pct:e.pct,sub};
-    });
-  }
+  const rows=PARTS.filter(p=>partDeg[p.id]||palmData[p.id]).map(p=>{
+    const hasCustom=!!palmData[p.id];
+    const deg=hasCustom?palmData[p.id].deg:partDeg[p.id];
+    const pct=hasCustom?palmData[p.id].pct:getPct(p.id);
+    const def=getPct(p.id);
+    const sub=hasCustom&&Math.abs(pct-def)>0.05?`入力した面積（部位全体: ${def.toFixed(1)}%）`:null;
+    return{id:p.id,label:p.label,deg,pct,sub};
+  });
   if(!rows.length){box.innerHTML='<p style="font-size:13px;color:#888780">部位をタップして選択してください。</p>';return;}
   box.innerHTML=rows.map(r=>`
     <div class="pr" onclick="openSheet('${r.id}')" style="cursor:pointer">
@@ -847,12 +831,11 @@ function renderPlist(){
       <div class="px" onclick="event.stopPropagation();removePart('${r.id}')">×</div>
     </div>`).join('');
 }
-function resetAll(){partDeg={};palmData={};spc={};document.querySelectorAll('.spc-b').forEach(b=>b.classList.remove('on'));refreshFig();calc();}
+function resetAll(){partDeg={};palmData={};spc={};selDeg(0);document.querySelectorAll('.spc-b').forEach(b=>b.classList.remove('on'));refreshFig();calc();}
 
 // ── SVG ──
 function shapeDeg(id){
-  if(meth==='body')return palmData[id]?.deg ?? partDeg[id] ?? 0;
-  return palmData[id]?.deg ?? 0;
+  return palmData[id]?.deg ?? partDeg[id] ?? 0;
 }
 function buildFig(){
   const C={f:75,b:225}, Y=30;
